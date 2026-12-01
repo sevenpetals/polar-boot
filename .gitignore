@@ -1,0 +1,8 @@
+build/
+.build/
+*.o
+.DS_Store
+__pycache__/
+*.pyc
+boot-log/
+doc/local/
