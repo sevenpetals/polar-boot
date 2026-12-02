@@ -185,7 +185,7 @@ struct ADT {
                 let parent = parents.baseAddress!.assumingMemoryBound(to: Int.self)
                 let left = counts.baseAddress!.assumingMemoryBound(to: Int.self)
                 var depth = 0
-                var node = root
+                let node = root
                 if !body(node, nil) { return }
                 parent[0] = node
                 left[0] = childCount(node)

@@ -168,7 +168,7 @@ extension DCP {
 
     /// swap_start_dcp (A406) then swap_submit_dcp (A407) for the own surface.
     func swap(width: Int, height: Int) -> Bool {
-        var startIn = [UInt8](repeating: 0, count: IOMFBSwap.startInputSize)
+        let startIn = [UInt8](repeating: 0, count: IOMFBSwap.startInputSize)
         var startOut = [UInt8](repeating: 0, count: IOMFBSwap.startOutputSize)
         let r1 = startIn.withUnsafeBytes { i in
             startOut.withUnsafeMutableBytes { o in call("swap_start_dcp", input: i, output: o) }

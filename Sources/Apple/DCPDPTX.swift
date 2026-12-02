@@ -237,7 +237,7 @@ final class DCPDPTX {
     /// (0x8040 by default). Leaves `connected` set on success.
     func connect(target: UInt32 = DPTX.targetDefault) -> Bool {
         guard haveChannel else { return false }
-        var ok = svc.withUnsafeMutableBytes { DPTXCommand.validate(into: $0, target: target) } > 0
+        let ok = svc.withUnsafeMutableBytes { DPTXCommand.validate(into: $0, target: target) } > 0
         _ = ok
         var n = call(0x80, cap: 0x80)
         let validated = n >= 0 && reply.withUnsafeBytes { DPTXCommand.validateConfirmed(UnsafeRawBufferPointer(rebasing: $0[0x40...]), target: target) }

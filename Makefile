@@ -244,8 +244,8 @@ test-boot: $(BUILD)/$(TARGET).bin
 clean:
 	rm -rf $(BUILD)
 
-# Sync to the build host and run the QEMU test there.
+# Sync to a remote build/CI host and run Tools/ci-run.sh there.
 remote:
 	ssh $(REMOTE) 'mkdir -p $(REMOTE_DIR)'
-	rsync -a --delete --exclude build --exclude .git ./ $(REMOTE):$(REMOTE_DIR)/
-	ssh $(REMOTE) 'export PATH=/opt/homebrew/bin:$$PATH; cd $(REMOTE_DIR) && make all test'
+	rsync -a --delete --exclude build --exclude .build --exclude .git ./ $(REMOTE):$(REMOTE_DIR)/
+	ssh $(REMOTE) 'cd $(REMOTE_DIR) && sh Tools/ci-run.sh'
