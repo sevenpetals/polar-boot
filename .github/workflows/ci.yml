@@ -30,3 +30,12 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           sh Tools/ci-run.sh
+
+  freebsd-arm64:
+    name: Embedded Swift Build, Unit Tests & QEMU (FreeBSD arm64)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, freebsd, arm64]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build bare-metal image, run unit tests and QEMU suites
+        run: sh Tools/ci-run.sh

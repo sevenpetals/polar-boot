@@ -14,7 +14,7 @@ endif
 OBJCOPY   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objcopy,llvm-objcopy)
 OBJDUMP   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objdump,llvm-objdump)
 SIZE      := $(OBJDUMP) -h
-SHA       := $(if $(shell command -v shasum 2>/dev/null),shasum,sha256sum)
+SHA       := $(if $(shell command -v shasum 2>/dev/null),shasum,$(if $(shell command -v sha256sum 2>/dev/null),sha256sum,sha256 -q))
 
 REMOTE      ?= user@build-host
 # One tree per caller, because `remote` rsyncs with --delete: two jobs sharing a
@@ -206,8 +206,9 @@ test: test-unit test-selftest test-el1 test-vhe test-monitor test-boot test-darw
 
 # Host-side unit tests of the pure files (Package.swift), no hardware.
 HOST_SWIFT ?= $(if $(wildcard /usr/bin/swift),/usr/bin/swift,$(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/swift,swift))
+SWIFT_TEST_FLAGS ?=
 test-unit:
-	$(HOST_SWIFT) test
+	$(HOST_SWIFT) test $(SWIFT_TEST_FLAGS)
 
 test-selftest:
 	$(MAKE) SELFTEST=1 $(BUILD)/selftest/$(TARGET).bin
