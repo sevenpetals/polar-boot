@@ -11,15 +11,22 @@ jobs:
     name: Host Unit Tests (macOS)
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Run SwiftPM unit tests
         run: swift test
 
   baremetal-qemu:
-    name: Embedded Swift Build & QEMU Suites
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, macOS, ARM64]
+    name: Embedded Swift Build & QEMU Suites (Linux)
+    runs-on: ubuntu-latest
+    container:
+      image: swift:6.2-noble
     steps:
-      - uses: actions/checkout@v4
-      - name: Build bare-metal image and run QEMU suites
-        run: sh Tools/ci-run.sh
+      - uses: actions/checkout@v5
+      - name: Install QEMU and build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends make python3 qemu-system-arm lld llvm
+      - name: Build bare-metal image, run unit tests and QEMU suites
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh Tools/ci-run.sh

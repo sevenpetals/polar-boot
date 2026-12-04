@@ -6,12 +6,13 @@
 TOOLCHAIN ?= $(firstword $(wildcard $(HOME)/Library/Developer/Toolchains/swift-6.2-RELEASE.xctoolchain) \
                         $(wildcard $(HOME)/Library/Developer/Toolchains/swift-latest.xctoolchain) \
                         $(lastword $(sort $(wildcard $(HOME)/Library/Developer/Toolchains/swift-*.xctoolchain))))
-SWIFTC    := $(TOOLCHAIN)/usr/bin/swiftc
-CLANG     := $(TOOLCHAIN)/usr/bin/clang
-LD        := $(TOOLCHAIN)/usr/bin/ld.lld
-OBJCOPY   := $(TOOLCHAIN)/usr/bin/llvm-objcopy
-OBJDUMP   := $(TOOLCHAIN)/usr/bin/llvm-objdump
+SWIFTC    ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/swiftc,swiftc)
+CLANG     ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/clang,clang)
+LD        ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/ld.lld,ld.lld)
+OBJCOPY   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objcopy,llvm-objcopy)
+OBJDUMP   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objdump,llvm-objdump)
 SIZE      := $(OBJDUMP) -h
+SHA       := $(if $(shell command -v shasum 2>/dev/null),shasum,sha256sum)
 
 REMOTE      ?= user@build-host
 # One tree per caller, because `remote` rsyncs with --delete: two jobs sharing a
@@ -172,7 +173,7 @@ swift-object: ;
 $(SWIFT_OBJ): swift-object
 	@mkdir -p $(BUILD)/gen
 	@printf 'enum BuildStamp { static let version: StaticString = "polar-boot 0.1 %s" }\n' "$(GITHASH)" > $(GEN_STAMP)
-	@h=`cat $(SWIFT_SRCS) $(GEN_STAMP) | shasum | cut -d' ' -f1`; \
+	@h=`cat $(SWIFT_SRCS) $(GEN_STAMP) | $(SHA) | cut -d' ' -f1`; \
 	 if [ ! -f $@ ] || [ "`cat $(BUILD)/swift.stamp 2>/dev/null`" != "$$h" ]; then \
 	     echo "$(SWIFTC) $(SWIFTFLAGS) -c <$(words $(SWIFT_SRCS)) sources + BuildStamp $(GITHASH)> -o $@"; \
 	     $(SWIFTC) $(SWIFTFLAGS) -c $(SWIFT_SRCS) $(GEN_STAMP) -o $@ || exit 1; \
@@ -202,7 +203,7 @@ qemu: $(BUILD)/$(TARGET).bin
 test: test-unit test-selftest test-el1 test-vhe test-monitor test-boot test-darwin
 
 # Host-side unit tests of the pure files (Package.swift), no hardware.
-HOST_SWIFT ?= $(if $(wildcard /usr/bin/swift),/usr/bin/swift,$(TOOLCHAIN)/usr/bin/swift)
+HOST_SWIFT ?= $(if $(wildcard /usr/bin/swift),/usr/bin/swift,$(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/swift,swift))
 test-unit:
 	$(HOST_SWIFT) test
 
