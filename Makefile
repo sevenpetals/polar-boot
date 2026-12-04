@@ -8,7 +8,9 @@ TOOLCHAIN ?= $(firstword $(wildcard $(HOME)/Library/Developer/Toolchains/swift-6
                         $(lastword $(sort $(wildcard $(HOME)/Library/Developer/Toolchains/swift-*.xctoolchain))))
 SWIFTC    ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/swiftc,swiftc)
 CLANG     ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/clang,clang)
-LD        ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/ld.lld,ld.lld)
+ifeq ($(origin LD),default)
+LD        := $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/ld.lld,ld.lld)
+endif
 OBJCOPY   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objcopy,llvm-objcopy)
 OBJDUMP   ?= $(if $(TOOLCHAIN),$(TOOLCHAIN)/usr/bin/llvm-objdump,llvm-objdump)
 SIZE      := $(OBJDUMP) -h
