@@ -25,7 +25,7 @@ jobs:
       - name: Install QEMU and build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends make python3 qemu-system-arm lld llvm
+          apt-get install -y --no-install-recommends make python3 qemu-system-arm ipxe-qemu lld llvm
       - name: Build bare-metal image, run unit tests and QEMU suites
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
